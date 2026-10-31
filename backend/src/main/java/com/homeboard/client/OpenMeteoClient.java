@@ -2,6 +2,7 @@ package com.homeboard.client;
 
 
 import com.homeboard.data.response.OpenMeteoResponse;
+import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
@@ -12,7 +13,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
-@Service
+@Component
 public class OpenMeteoClient {
 
     private HttpClient httpClient = HttpClient.newBuilder().build();

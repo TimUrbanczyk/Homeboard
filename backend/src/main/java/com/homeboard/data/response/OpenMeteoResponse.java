@@ -9,24 +9,6 @@ import lombok.Data;
 public class OpenMeteoResponse {
 
     private String timezone;
-    private Current current;
+    private OpenMeteoResponse current;
 
-    @Data
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public static class Current {
-
-        private String time;
-
-        @JsonProperty("temperature_2m")
-        private double temperature;
-
-        @JsonProperty("is_day")
-        private int isDay;
-
-        private double rain;
-        private double snowfall;
-
-        @JsonProperty("cloud_cover")
-        private int cloudCover;
-    }
 }
