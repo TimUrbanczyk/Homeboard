@@ -121,3 +121,16 @@ h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
   .grid { grid-template-columns: 1fr; grid-template-rows: none; }
   .span-2 { grid-column: span 1; }
 }
+
+.departure-content { flex: 1; display: grid; min-width: 0; }
+.departure-content h3 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.departure-time { display: grid; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.departure-status { flex-shrink: 0; }
+.good { color: #4caf7d; }
+.bad { color: #e5534b; }
+
+.card-departures { grid-column: 3; grid-row: 1 / span 3; }
+
+@media (max-width: 720px) {
+  .card-departures { grid-column: 1; grid-row: auto; }
+}

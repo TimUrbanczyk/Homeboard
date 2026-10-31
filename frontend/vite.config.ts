@@ -6,6 +6,6 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
-    proxy: { "/api": "http://localhost:8080", "/todo": "http://localhost:8080" },
+    proxy: { "/api": "http://localhost:8080", "/todo": "http://localhost:8080", "/stop": "http://localhost:8080" },
   },
 });
