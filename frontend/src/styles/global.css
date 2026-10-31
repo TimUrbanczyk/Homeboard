@@ -131,6 +131,30 @@ h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
 
 .card-departures { grid-column: 3; grid-row: 1 / span 3; }
 
+/* Tagesbriefing */
+.card-briefing { grid-column: 1 / span 2; grid-row: 1 / span 2; gap: 18px; }
+.briefing-eyebrow { font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.briefing-headline { font-size: clamp(24px, 4vh, 34px); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; margin-top: 6px; }
+.briefing-summary { font-size: 15px; line-height: 1.5; max-width: 60ch; }
+.briefing-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-top: 16px; border-top: 1px solid var(--border); min-height: 0; }
+.briefing-columns h4 { font-size: 11px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.briefing-plan, .briefing-news { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.briefing-plan li { display: flex; gap: 12px; font-size: 14px; }
+.briefing-plan time { width: 56px; flex-shrink: 0; color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+.briefing-news li { display: grid; gap: 2px; font-size: 14px; }
+.briefing-news .muted { font-size: 12px; }
+.briefing-tip { padding-left: 12px; border-left: 3px solid var(--accent); font-size: 14px; }
+.briefing-stamp { margin-top: auto; font-size: 11px; color: var(--muted); }
+
+/* Bounds: Inhalt darf die Karte nie sprengen */
+.card-briefing > * { min-width: 0; min-height: 0; }
+.briefing-headline { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.briefing-summary { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.briefing-columns { flex: 1; overflow: hidden; align-content: start; }
+.briefing-columns section { min-width: 0; overflow: hidden; }
+.briefing-plan li span, .briefing-news li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 @media (max-width: 720px) {
-  .card-departures { grid-column: 1; grid-row: auto; }
+  .card-briefing, .card-departures { grid-column: 1; grid-row: auto; }
+  .briefing-columns { grid-template-columns: 1fr; }
 }
