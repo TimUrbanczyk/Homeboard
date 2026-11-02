@@ -1,4 +1,5 @@
 import BriefingCard from "./cards/BriefingCard";
+import SoccerCard from "./cards/SoccerCard";
 import TasksCard from "./cards/TasksCard";
 import TrainCard from "./cards/TrainCard";
 import WeatherCard from "./cards/WeatherCard";
@@ -14,6 +15,7 @@ export default function App() {
           <WeatherCard />
           <TasksCard />
           <TrainCard />
+          <SoccerCard />
         </div>
       </main>
     </div>
