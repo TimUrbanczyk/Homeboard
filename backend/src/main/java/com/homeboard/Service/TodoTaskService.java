@@ -25,7 +25,9 @@ public class TodoTaskService {
             return new TodoDTO(new ArrayList<>());
         }
         try {
-            return mapper.readValue(file.getFilePath(), TodoDTO.class);
+            TodoDTO todoDTO = mapper.readValue(file.getFilePath(), TodoDTO.class);
+            saveTodoTasks(todoDTO);
+            return todoDTO;
         }catch (IOException e){
             e.printStackTrace();
             return new TodoDTO(new ArrayList<>());
@@ -36,6 +38,12 @@ public class TodoTaskService {
         LocalDate todaysDate = LocalDate.now();
         TodoDTO todoDTO = getAllTodos();
         todoDTO.getTodos().removeIf(todoTask -> todaysDate.equals(todoTask.getDueDate()));
+        saveTodoTasks(todoDTO);
+    }
+
+    public void removeTodoTaskByID(String id){
+        TodoDTO todoDTO = getAllTodos();
+        todoDTO.getTodos().removeIf(todoTask -> todoTask.getId().equals(id));
         saveTodoTasks(todoDTO);
     }
 

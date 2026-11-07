@@ -2,7 +2,9 @@ package com.homeboard.controller;
 
 import com.homeboard.data.DTO.TodoDTO;
 import com.homeboard.Service.TodoTaskService;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -21,5 +23,10 @@ public class TodoTaskController {
 
     public void RemoveTodaysTodoTasks(){
         todoTaskService.RemoveTodaysTodoTasks();
+    }
+
+    @DeleteMapping("/todo/{id}")
+    public void removeTodoTaskByID(@PathVariable String id){
+        todoTaskService.removeTodoTaskByID(id);
     }
 }
