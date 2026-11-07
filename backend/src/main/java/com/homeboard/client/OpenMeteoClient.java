@@ -2,7 +2,7 @@ package com.homeboard.client;
 
 import com.homeboard.data.response.OpenMeteoResponse;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.net.URI;
@@ -14,10 +14,11 @@ import java.net.http.HttpResponse;
 @Component
 public class OpenMeteoClient {
 
-    private HttpClient httpClient = HttpClient.newBuilder().build();
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final HttpClient httpClient = HttpClient.newBuilder().build();
+    private final JsonMapper mapper;
 
-    public OpenMeteoClient() throws URISyntaxException {
+    public OpenMeteoClient(JsonMapper mapper) {
+        this.mapper = mapper;
     }
 
     public OpenMeteoResponse getWeather(String lat, String lon) {
