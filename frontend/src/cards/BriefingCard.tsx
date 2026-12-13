@@ -1,5 +1,5 @@
 import { Sparkles } from "lucide-react";
-import { fetchBriefing, type Briefing } from "../api/briefing";
+import { fetchBriefing, type Briefing, type Meldung } from "../api/briefing";
 import Card from "../components/Card";
 import { useAsync } from "../hooks/useAsync";
 import { formatToday } from "../utils/date";
@@ -17,47 +17,54 @@ export default function BriefingCard() {
 }
 
 function BriefingContent({ briefing }: { briefing: Briefing }) {
-  const time = new Date(briefing.generatedAt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+  const [top, ...weitere] = briefing.meldungen;
+
+  if (!top) return <p className="muted">Heute noch keine Meldungen.</p>;
 
   return (
     <>
       <div>
         <p className="briefing-eyebrow">
-          {formatToday()} · {briefing.dayNote}
+          {formatToday()} · {top.kategorie}
         </p>
-        <h3 className="briefing-headline">{briefing.headline}</h3>
+        <h3 className="briefing-headline">{top.titel}</h3>
       </div>
-      <p className="briefing-summary">{briefing.summary}</p>
+      <p className="briefing-summary">{top.zusammenfassung}</p>
+      <Quellen meldung={top} />
 
-      <div className="briefing-columns">
-        <section>
-          <h4>Kalender</h4>
-          <ul className="briefing-plan">
-            {briefing.calendar.map((p) => (
-              <li key={p.id}>
-                <time>{p.when}</time>
-                <span>{p.text}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section>
-          <h4>Nachrichten</h4>
+      {weitere.length > 0 && (
+        <section className="briefing-more">
+          <h4>Weitere Meldungen</h4>
           <ul className="briefing-news">
-            {briefing.news.map((n) => (
-              <li key={n.id}>
-                <span>{n.title}</span>
-                <span className="muted">
-                  {n.source} · {n.age}
-                </span>
+            {weitere.map((m) => (
+              <li key={m.id}>
+                <span>{m.titel}</span>
+                <Quellen meldung={m} />
               </li>
             ))}
           </ul>
         </section>
-      </div>
+      )}
 
-      <p className="briefing-tip">{briefing.funFact}</p>
-      <p className="briefing-stamp">KI · {time}</p>
+      {briefing.fehler.length > 0 && (
+        <p className="briefing-tip muted">
+          Nicht erreichbar: {briefing.fehler.map((f) => f.quelle).join(", ")}
+        </p>
+      )}
+      <p className="briefing-stamp">KI · {briefing.erstelltUm}</p>
     </>
+  );
+}
+
+function Quellen({ meldung }: { meldung: Meldung }) {
+  return (
+    <span className="muted briefing-quellen">
+      {meldung.kategorie}
+      {meldung.quellen.map((q) => (
+        <a key={q.url} href={q.url} target="_blank" rel="noreferrer">
+          {q.name}
+        </a>
+      ))}
+    </span>
   );
 }
