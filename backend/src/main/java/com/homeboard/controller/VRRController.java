@@ -13,6 +13,7 @@ public class VRRController {
     public VRRController(VRRService vrrService) {
         this.vrrService = vrrService;
     }
+
     @GetMapping("/stop")
     public VRRResponse getTransportationInfo() {
         return vrrService.getCurrentTransportation("Knoopstr");
