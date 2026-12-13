@@ -1,36 +1,45 @@
-export type CalendarItem = { id: string; when: string; text: string };
-export type NewsItem = { id: string; title: string; source: string; age: string };
+export type Quelle = { name: string; url: string };
 
-export type Briefing = {
-  generatedAt: string;
-  dayNote: string;
-  headline: string;
-  summary: string;
-  calendar: CalendarItem[];
-  news: NewsItem[];
-  funFact: string;
+export type Meldung = {
+  id: number;
+  titel: string;
+  zusammenfassung: string;
+  kategorie: string;
+  /** 1 (sehr wichtig) bis 3 (weniger wichtig) */
+  wichtigkeit: number;
+  quellen: Quelle[];
 };
 
-/**
- * Platzhalter – wird später durch einen Backend-Aufruf (KI-Briefing) ersetzt.
- * Bewusst KEINE Inhalte, die schon eigene Karten haben (Wetter, Bahn, Aufgaben).
- */
-export async function fetchBriefing(): Promise<Briefing> {
+/** Quelle, die beim Erstellen des Briefings nicht erreichbar war. */
+export type Fehler = { quelle: string; grund: string };
+
+export type Briefing = {
+  datum: string;
+  /** Uhrzeit der Erstellung als "HH:MM". */
+  erstelltUm: string;
+  meldungen: Meldung[];
+  fehler: Fehler[];
+};
+
+type MeldungDto = Omit<Meldung, "quellen"> & { quellen: Quelle[] | null };
+type BriefingDto = {
+  datum: string;
+  erstellt_um: string;
+  anzahl_meldungen: number;
+  meldungen: MeldungDto[] | null;
+  fehler: Fehler[] | null;
+};
+
+const toMeldung = (dto: MeldungDto): Meldung => ({ ...dto, quellen: dto.quellen ?? [] });
+
+export async function fetchBriefing(signal?: AbortSignal): Promise<Briefing> {
+  const res = await fetch("/briefing", { signal });
+  if (!res.ok) throw new Error(`Briefing nicht verfügbar (${res.status})`);
+  const dto: BriefingDto = await res.json();
   return {
-    generatedAt: new Date().toISOString(),
-    dayNote: "Halloween",
-    headline: "Morgen ist Allerheiligen – Feiertag in NRW.",
-    summary: "Läden, Banken und Ämter bleiben geschlossen. Wer noch etwas braucht, besorgt es heute.",
-    calendar: [
-      { id: "c1", when: "Heute", text: "Halloween" },
-      { id: "c2", when: "Morgen", text: "Allerheiligen (Feiertag)" },
-      { id: "c3", when: "Mo", text: "Allerseelen" },
-    ],
-    news: [
-      { id: "n1", title: "Bundestag beschließt Klimapaket", source: "Tagesschau", age: "2 h" },
-      { id: "n2", title: "A40 bei Bochum am Wochenende gesperrt", source: "WAZ", age: "4 h" },
-      { id: "n3", title: "VfL Bochum gewinnt Heimspiel mit 2:1", source: "kicker", age: "6 h" },
-    ],
-    funFact: "Wusstest du? Der Kürbis ist botanisch eine Beere.",
+    datum: dto.datum,
+    erstelltUm: dto.erstellt_um,
+    meldungen: (dto.meldungen ?? []).map(toMeldung).sort((a, b) => a.wichtigkeit - b.wichtigkeit),
+    fehler: dto.fehler ?? [],
   };
 }
