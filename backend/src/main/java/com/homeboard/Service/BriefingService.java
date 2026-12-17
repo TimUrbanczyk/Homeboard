@@ -15,7 +15,7 @@ import java.time.LocalTime;
 public class BriefingService {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
-    private final String PATH_TO_BRIEFING_FOLDER = "backend/src/main/resources/Briefing";
+    private final String PATH_TO_BRIEFING_FOLDER = "src/main/resources/Briefing";
 
     public Briefing getHourlyBriefing(){
         String date = LocalDate.now().toString();
