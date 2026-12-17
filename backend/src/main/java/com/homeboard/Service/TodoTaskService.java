@@ -1,6 +1,7 @@
 package com.homeboard.Service;
 
 import com.homeboard.data.DTO.TodoDTO;
+import com.homeboard.data.Model.TodoTask;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.json.JsonMapper;
@@ -9,6 +10,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.UUID;
 
 @Service
 public class TodoTaskService {
@@ -32,6 +34,15 @@ public class TodoTaskService {
             e.printStackTrace();
             return new TodoDTO(new ArrayList<>());
         }
+    }
+
+    /** Legt eine neue Aufgabe an. Die ID vergibt immer der Server, nie der Client. */
+    public TodoTask addTodoTask(TodoTask todoTask){
+        todoTask.setId(UUID.randomUUID().toString());
+        TodoDTO todoDTO = getAllTodos();
+        todoDTO.getTodos().add(todoTask);
+        saveTodoTasks(todoDTO);
+        return todoTask;
     }
 
     public void RemoveTodaysTodoTasks(){

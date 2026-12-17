@@ -22,12 +22,4 @@ public class BriefingController {
         return briefingService.getHourlyBriefing();
     }
 
-    @Scheduled(cron = "0 0 * * * *")
-    @DeleteMapping("/briefing")
-    public ResponseEntity<Void> deleteOldBriefing(){
-        if(briefingService.deleteOldBriefing()){
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.internalServerError().build();
-    }
 }

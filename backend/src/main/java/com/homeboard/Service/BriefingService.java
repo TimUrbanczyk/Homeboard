@@ -1,6 +1,7 @@
 package com.homeboard.Service;
 
 import com.homeboard.data.Model.Briefing.Briefing;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
@@ -25,6 +26,7 @@ public class BriefingService {
         return briefing;
     }
 
+    @Scheduled(cron = "0 0 * * * *")
     public boolean deleteOldBriefing(){
         int stunde = LocalTime.now().getHour() - 1;
         LocalDate date = LocalDate.now();
