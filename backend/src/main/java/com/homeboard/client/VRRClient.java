@@ -6,6 +6,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.net.URI;
+import java.time.Duration;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -13,7 +14,9 @@ import java.net.http.HttpResponse;
 @Component
 public class VRRClient {
 
-    private HttpClient httpClient = HttpClient.newBuilder().build();
+    private static final Duration TIMEOUT = Duration.ofSeconds(10);
+
+    private HttpClient httpClient = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
     private ObjectMapper mapper = new ObjectMapper();
 
     public VRRResponse getCurrentTransportation(String stop){
@@ -28,6 +31,7 @@ public class VRRClient {
         HttpRequest request = HttpRequest
                 .newBuilder()
                 .uri(uri)
+                .timeout(TIMEOUT)
                 .GET()
                 .build();
        try{

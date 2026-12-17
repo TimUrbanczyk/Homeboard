@@ -134,6 +134,10 @@ h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
 .departure-content h3 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .departure-time { display: grid; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .departure-status { flex-shrink: 0; }
+.departure-countdown { font-size: 15px; }
+.departure-time .muted { font-weight: 400; }
+.departure-stamp { margin-top: auto; font-size: 11px; }
+.departure-stamp a { color: inherit; }
 .good { color: #4caf7d; }
 .bad { color: #e5534b; }
 

@@ -8,9 +8,14 @@ import { formatToday } from "../utils/date";
 
 /** Anzahl der Schlagzeilen, die neben der Topmeldung auf die Karte passen. */
 const TEASER_COUNT = 6;
+/**
+ * Das Briefing wird stündlich neu erzeugt. Wir fragen häufiger nach, damit ein
+ * neues Briefing kurz nach dem Stundenwechsel auf dem Board steht.
+ */
+const REFRESH_MS = 5 * 60 * 1000;
 
 export default function BriefingCard() {
-  const state = useAsync(fetchBriefing);
+  const state = useAsync(fetchBriefing, REFRESH_MS);
   const [detailOpen, setDetailOpen] = useState(false);
 
   const briefing = state.status === "success" ? state.data : undefined;
@@ -27,7 +32,7 @@ export default function BriefingCard() {
       >
         {state.status === "loading" && <p className="muted" role="status">Lade …</p>}
         {state.status === "error" && <p className="muted" role="alert">{state.error}</p>}
-        {briefing && <BriefingSummary briefing={briefing} />}
+        {briefing && <BriefingSummary briefing={briefing} stale={state.stale} />}
       </Card>
 
       {detailOpen && briefing && (
@@ -37,7 +42,7 @@ export default function BriefingCard() {
   );
 }
 
-function BriefingSummary({ briefing }: { briefing: Briefing }) {
+function BriefingSummary({ briefing, stale }: { briefing: Briefing; stale: boolean }) {
   const [top, ...weitere] = briefing.meldungen;
 
   if (!top) return <p className="muted">Heute noch keine Meldungen.</p>;
@@ -64,7 +69,8 @@ function BriefingSummary({ briefing }: { briefing: Briefing }) {
       )}
 
       <p className="briefing-stamp">
-        {briefing.meldungen.length} Meldungen · {briefing.erstelltUm} Uhr · Tippen für Details
+        {briefing.meldungen.length} Meldungen · {briefing.erstelltUm} Uhr
+        {stale && " · wird aktualisiert"} · Tippen für Details
       </p>
     </>
   );
