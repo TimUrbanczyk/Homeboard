@@ -1,11 +1,13 @@
 package com.homeboard.Service;
 
+import com.homeboard.config.HomeboardProperties;
 import com.homeboard.data.Model.Briefing.Briefing;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -15,15 +17,19 @@ import java.time.LocalTime;
 public class BriefingService {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
-    private final String PATH_TO_BRIEFING_FOLDER = "src/main/resources/Briefing";
+    private final Path briefingDir;
+
+    public BriefingService(HomeboardProperties properties) {
+        this.briefingDir = properties.briefingDir();
+        try {
+            Files.createDirectories(briefingDir);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Briefing-Verzeichnis konnte nicht angelegt werden", e);
+        }
+    }
 
     public Briefing getHourlyBriefing(){
-        String date = LocalDate.now().toString();
-        int stunde = LocalTime.now().getHour();
-        String newBriefingFileName = "Briefing-" + date + "-" + stunde + ".json";
-        Path pathToNewBriefingFile = Path.of(PATH_TO_BRIEFING_FOLDER + "/" + newBriefingFileName);
-        Briefing briefing = objectMapper.readValue(pathToNewBriefingFile, Briefing.class);
-        return briefing;
+        return objectMapper.readValue(briefingDir.resolve(fileNameFor(LocalDate.now(), LocalTime.now().getHour())).toFile(), Briefing.class);
     }
 
     @Scheduled(cron = "0 0 * * * *")
@@ -35,13 +41,15 @@ public class BriefingService {
             stunde = 23;
         }
         try {
-            String newBriefingFileName = "Briefing-" + date + "-" + stunde + ".json";
-            Path pathToTargetBriefingFile = Path.of(PATH_TO_BRIEFING_FOLDER, newBriefingFileName);
-            Files.delete(pathToTargetBriefingFile);
+            Files.delete(briefingDir.resolve(fileNameFor(date, stunde)));
             return true;
         }catch (IOException e){
             e.printStackTrace();
             return false;
         }
+    }
+
+    private String fileNameFor(LocalDate date, int hour){
+        return "Briefing-" + date + "-" + hour + ".json";
     }
 }

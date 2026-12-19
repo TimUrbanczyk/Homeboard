@@ -1,13 +1,15 @@
 package com.homeboard.Service;
 
+import com.homeboard.config.HomeboardProperties;
 import com.homeboard.data.DTO.TodoDTO;
 import com.homeboard.data.Model.TodoTask;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.UUID;
@@ -16,21 +18,29 @@ import java.util.UUID;
 public class TodoTaskService {
 
     private final JsonMapper mapper;
-    private final ClassPathResource file = new ClassPathResource("TodoTasks.json");
+    private final Path file;
 
-    public TodoTaskService(JsonMapper mapper) {
+    public TodoTaskService(JsonMapper mapper, HomeboardProperties properties) {
         this.mapper = mapper;
+        this.file = properties.todoFile();
+        try {
+            Files.createDirectories(file.getParent());
+            if (!Files.exists(file)) {
+                mapper.writerWithDefaultPrettyPrinter()
+                        .writeValue(file, new TodoDTO(new ArrayList<>()));
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException("Datenverzeichnis konnte nicht angelegt werden", e);
+        }
     }
 
     public TodoDTO getAllTodos() {
-        if(!file.exists()) {
+        if (!Files.exists(file)) {
             return new TodoDTO(new ArrayList<>());
         }
         try {
-            TodoDTO todoDTO = mapper.readValue(file.getFilePath(), TodoDTO.class);
-            saveTodoTasks(todoDTO);
-            return todoDTO;
-        }catch (IOException e){
+            return mapper.readValue(file, TodoDTO.class);
+        } catch (Exception e) {
             e.printStackTrace();
             return new TodoDTO(new ArrayList<>());
         }
@@ -61,9 +71,10 @@ public class TodoTaskService {
     private void saveTodoTasks(TodoDTO todoDTO){
         try{
             mapper.writerWithDefaultPrettyPrinter()
-                    .writeValue(file.getFilePath(), todoDTO);
-        }catch (IOException e){
-            throw new UncheckedIOException("Todos konnten nicht gespeichert werden", e);
+                    .writeValue(file, todoDTO);
+        }catch (Exception e){
+            throw new UncheckedIOException("Todos konnten nicht gespeichert werden",
+                    new IOException(e));
         }
     }
 }
