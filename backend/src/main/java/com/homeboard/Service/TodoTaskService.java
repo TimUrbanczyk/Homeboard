@@ -46,7 +46,6 @@ public class TodoTaskService {
         }
     }
 
-    /** Legt eine neue Aufgabe an. Die ID vergibt immer der Server, nie der Client. */
     public TodoTask addTodoTask(TodoTask todoTask){
         todoTask.setId(UUID.randomUUID().toString());
         TodoDTO todoDTO = getAllTodos();
