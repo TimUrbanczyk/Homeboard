@@ -1,0 +1,16 @@
+**/node_modules
+**/target
+**/dist
+**/*.tsbuildinfo
+
+.git
+.gitattributes
+.github
+.idea
+*.iml
+
+data
+backend/data
+
+README.md
+HELP.md
